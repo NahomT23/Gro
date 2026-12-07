@@ -1,18 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Leaf } from "lucide-react";
 import Link from "next/link";
-
-const navLinks = [
-  { name: "Benefits", href: "#benefits" },
-  { name: "Our Story", href: "#story" },
-  { name: "Nutrients", href: "#nutrients" },
-  { name: "Contact", href: "#contact" },
-];
+import { useI18n } from "./I18nProvider";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Navbar() {
+  const { t, href } = useI18n();
+  const navLinks = [
+    { name: t.nav.ourStory, href: href("/#story") },
+    { name: t.nav.nutrients, href: href("/#nutrients") },
+    { name: t.nav.contact, href: href("/#contact") },
+  ];
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -33,11 +34,11 @@ export default function Navbar() {
       }`}
     >
       <div className="container mx-auto px-6 flex justify-between items-center">
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className={`bg-accent p-1.5 rounded-lg group-hover:rotate-12 transition-all duration-300 ${scrolled ? 'opacity-100' : 'opacity-100'}`}>
+        <Link href={href("/")} className="flex items-center gap-2 group">
+          <div className={`bg-accent p-1.5 rounded-lg group-hover:rotate-12 transition-all duration-300 `}>
             <Leaf className="w-6 h-6 text-white" />
           </div>
-          <span className={`text-2xl font-bold text-foreground transition-all duration-300 ${scrolled ? 'opacity-100' : 'opacity-100'}`}>
+          <span className={`text-2xl font-bold text-foreground transition-all duration-300 `}>
             Gro <span className="text-accent">Bulla</span>
           </span>
         </Link>
@@ -53,16 +54,19 @@ export default function Navbar() {
               {link.name}
             </Link>
           ))}
-          <button className="bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2.5 rounded-full font-semibold transition-all shadow-md hover:shadow-lg active:scale-95">
-            Order Now
-          </button>
+          <Suspense fallback={null}>
+            <LanguageSwitcher />
+          </Suspense>
+          <Link href={href("/order")} className="bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2.5 rounded-full font-semibold transition-all shadow-md hover:shadow-lg active:scale-95">
+            {t.nav.orderNow}
+          </Link>
         </div>
 
         {/* Mobile Menu Toggle */}
         <button
           className="md:hidden text-foreground p-2 blur-none"
           onClick={() => setIsOpen(!isOpen)}
-          aria-label="Toggle menu"
+          aria-label={t.nav.toggleMenu}
         >
           {isOpen ? <X className="w-8 h-8" /> : <Menu className="w-8 h-8" />}
         </button>
@@ -88,9 +92,16 @@ export default function Navbar() {
                   {link.name}
                 </Link>
               ))}
-              <button className="bg-primary text-primary-foreground py-4 rounded-2xl font-bold shadow-lg">
-                Order Now
-              </button>
+              <Suspense fallback={null}>
+                <LanguageSwitcher className="self-start" onSwitch={() => setIsOpen(false)} />
+              </Suspense>
+              <Link
+                href={href("/order")}
+                onClick={() => setIsOpen(false)}
+                className="bg-primary text-primary-foreground py-4 rounded-2xl font-bold shadow-lg text-center"
+              >
+                {t.nav.orderNow}
+              </Link>
             </div>
           </motion.div>
         )}

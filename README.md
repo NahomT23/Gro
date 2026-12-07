@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gro Bulla
 
-## Getting Started
+Website and online shop for Gro Bulla, a nutrient-fortified bulla (enset starch) food for kids from Southern Ethiopia.
 
-First, run the development server:
+Built with Next.js (App Router), React, Tailwind CSS v4, Framer Motion, Postgres + Drizzle, and Chapa / Telebirr payments.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Getting started
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Install dependencies:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```bash
+   pnpm install
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Copy `.env.example` to `.env.local` and fill it in. You need at least `DATABASE_URL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` and `CHAPA_SECRET_KEY`. Any Postgres works, for example a free Neon or Supabase database, or a local one.
 
-## Learn More
+3. Create the tables and the starter data:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   pnpm db:migrate
+   pnpm db:seed
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. Start the site:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   pnpm dev
+   ```
 
-## Deploy on Vercel
+5. Open http://localhost:3000/admin, sign in with `ADMIN_PASSWORD`, set a price on the product and make it available. It then shows up on http://localhost:3000/order.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## How ordering and payment work
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The payment code under `server/payments/paymenProcessing/` was copied from the target-jobs project.
+
+1. `/order` sends product ids and quantities to `POST /api/orders`. The server reads the prices from the database, calculates the total and saves a `PENDING` order with a unique reference (`gro_<uuid>`). It then sends the customer to Chapa's or Telebirr's payment page.
+2. After paying, the customer comes back to `/order/return`. That page asks the provider directly whether the payment went through.
+3. The provider also calls a webhook (`/api/webhooks/chapa` or `/api/webhooks/telebirr`). The webhook checks the signature, then also asks the provider directly; it never trusts the webhook's own claims.
+4. Both paths go through `server/payments/reconcile.ts`. It marks the order `PAID` only if the amount and currency the provider confirmed match the order total. Running it twice for the same order is safe.
+
+### Chapa
+
+- Use test keys from the Chapa dashboard while developing.
+- For webhooks, add one on the Chapa dashboard pointing at `https://<your-domain>/api/webhooks/chapa`, and put its secret hash in `CHAPA_WEBHOOK_SECRET`. Webhooks without a valid signature are rejected.
+- Locally, Chapa can't reach your webhook. The return page still confirms payments.
+
+### Telebirr (direct)
+
+- This needs an Ethio Telecom merchant account. Fill in the `Fabric_App_ID`, `App_Secret`, `Merchant_AppId`, `Short_Code` and `TELEBIRR_PRIVATE_KEY_PEM` variables. Telebirr stays hidden on the order page until they're all set.
+- Set `TELEBIRR_WEBHOOK_PUBLIC_KEY` too, otherwise every Telebirr webhook is rejected.
+- **This path has not been tested end to end yet.** It also wasn't used in production in target-jobs. Test it in the Telebirr sandbox (`TELEBIRR_DEV_MODE=true`) before going live. Telebirr may require your server's IP address to be whitelisted.
+
+## Admin (`/admin`)
+
+Protected by a single shared password (`ADMIN_PASSWORD`). Sessions last 7 days.
+
+- **Orders:** search and filter orders, see order details, move paid orders through Processing → Delivered (or Cancelled), and re-check a pending payment.
+- **Products:** add and edit products or pack sizes, with price, description, image path and display order. A product can't be made available without a price. A product that already has orders is hidden rather than deleted.
+- **Settings:** delivery fee, and which payment methods are set up.
+
+## Scripts
+
+- `pnpm dev`: start the dev server
+- `pnpm build`: production build
+- `pnpm start`: serve the production build
+- `pnpm lint`: run ESLint
+- `pnpm typecheck`: TypeScript check
+- `pnpm db:generate`: create a migration after changing `server/db/schema.ts`
+- `pnpm db:migrate`: apply migrations
+- `pnpm db:seed`: create the settings row and a starter product
+- `pnpm db:studio`: browse the database
+
+## Structure
+
+- `app/page.tsx`: home page, built from the section components in `components/`
+- `app/order/`: order page (`page.tsx`) and payment return page (`return/`)
+- `app/admin/`: admin login, the panel pages and the server actions (`actions.ts`)
+- `app/api/`: order creation, status, reconcile and provider webhooks
+- `server/db/`: database schema and connection
+- `server/payments/`: checkout, reconcile and fulfill logic, plus the copied provider library
+- `server/admin/`: admin session handling
+- `proxy.ts`: redirects `/admin` to the login page when signed out
+- `lib/env.ts`: environment variable validation

@@ -1,9 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
+import Link from "next/link";
 import { Leaf, Heart, Instagram, Linkedin, Facebook, Mail } from "lucide-react";
+import { useI18n } from "./I18nProvider";
 
 export default function CTASection() {
+  const { t, href } = useI18n();
+  const f = t.footer;
   return (
     <footer id="contact" className="bg-accent text-white py-16 md:py-20 relative overflow-hidden">
       {/* Decorative background shapes */}
@@ -20,7 +23,7 @@ export default function CTASection() {
                 <span className="text-2xl font-bold">Gro Bulla</span>
               </div>
               <p className="text-white/60 leading-relaxed mb-6">
-                Nurturing the next generation with the ancient wisdom and natural purity of Southern Ethiopia.
+                {f.tagline}
               </p>
               
               {/* Social Media Icons */}
@@ -55,7 +58,7 @@ export default function CTASection() {
                 <a 
                   href="mailto:hello@grobulla.com"
                   className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all hover:scale-110 group"
-                  aria-label="Email"
+                  aria-label={f.email}
                 >
                   <Mail className="w-5 h-5 group-hover:text-white/90" />
                 </a>
@@ -63,17 +66,17 @@ export default function CTASection() {
             </div>
             
             <div>
-              <h4 className="font-bold mb-4 md:mb-6 text-lg uppercase tracking-wider">Quick Links</h4>
+              <h4 className="font-bold mb-4 md:mb-6 text-lg uppercase tracking-wider">{f.quickLinks}</h4>
               <ul className="space-y-3 md:space-y-4 text-white/70">
-                <li><a href="#story" className="hover:text-white transition-colors">Our Story</a></li>
-                <li><a href="#nutrients" className="hover:text-white transition-colors">Nutrient Science</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Safety First</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Retail Locations</a></li>
+                <li><Link href={href("/#story")} className="hover:text-white transition-colors">{f.ourStory}</Link></li>
+                <li><Link href={href("/#nutrients")} className="hover:text-white transition-colors">{f.nutrientScience}</Link></li>
+                <li><a href="#" className="hover:text-white transition-colors">{f.safety}</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{f.retail}</a></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-bold mb-4 md:mb-6 text-lg uppercase tracking-wider">Contact Us</h4>
+              <h4 className="font-bold mb-4 md:mb-6 text-lg uppercase tracking-wider">{f.contactUs}</h4>
               <ul className="space-y-3 md:space-y-4 text-white/70">
                 <li>
                   <a href="mailto:hello@grobulla.com" className="hover:text-white transition-colors">
@@ -85,16 +88,16 @@ export default function CTASection() {
                     +251 900 000 000
                   </a>
                 </li>
-                <li>Addis Ababa, Ethiopia</li>
+                <li>{f.address}</li>
               </ul>
             </div>
           </div>
 
           {/* Bottom Footer */}
           <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-white/40 text-sm">
-            <p className="text-center md:text-left">&copy; 2026 Gro Bulla. All rights reserved.</p>
+            <p className="text-center md:text-left">{f.rights}</p>
             <div className="flex items-center gap-2">
-              Made with <Heart className="w-4 h-4 text-red-400 fill-red-400" /> for the kids of the world.
+              {f.madeWithBefore} <Heart className="w-4 h-4 text-red-400 fill-red-400" aria-hidden /> {f.madeWithAfter}
             </div>
           </div>
         </div>

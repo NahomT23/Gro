@@ -2,9 +2,14 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Sparkles, Leaf } from "lucide-react";
+import { fmt } from "@/lib/i18n/config";
+import { useI18n } from "./I18nProvider";
 
 export default function Hero() {
+  const { t, href } = useI18n();
+  const h = t.hero;
   return (
     <section className="relative min-h-screen flex items-center pt-24 md:pt-20 pb-12 md:pb-0 overflow-hidden bg-[radial-gradient(circle_at_top_right,var(--color-primary)_0%,transparent_50%)]">
       <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 md:gap-12 items-center">
@@ -22,34 +27,34 @@ export default function Hero() {
           >
             <Sparkles className="w-4 h-4 text-accent" />
             <span className="text-sm font-bold text-accent tracking-wide uppercase">
-              Purely Southern Ethiopian?
+              {h.badge}
             </span>
           </motion.div>
           
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold leading-tight mb-6">
-            Fueling <span className="text-accent underline decoration-primary decoration-4 underline-offset-8">Happy</span> Growth with Bulla
+            {h.titleBefore}<span className="text-accent underline decoration-primary decoration-4 underline-offset-8">{h.titleHighlight}</span>{h.titleAfter}
           </h1>
           
           <p className="text-lg md:text-xl text-foreground/70 mb-8 md:mb-10 leading-relaxed max-w-xl">
-            From the heart of the &quot;False Banana&quot; plant comes a nutrient-fortified breakfast foundation that&apos;s all-natural, easy to digest, and loved by kids.
+            {h.intro}
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 mb-10 md:mb-12">
-            <button className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-4 rounded-2xl font-bold text-base md:text-lg shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-2 group">
-              Start Your Morning <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
-            <button className="bg-white hover:bg-white/90 text-foreground border border-border px-8 py-4 rounded-2xl font-bold text-base md:text-lg transition-all text-center">
-              Explore Benefits
-            </button>
+            <Link href={href("/order")} className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-4 rounded-2xl font-bold text-base md:text-lg shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-2 group">
+              {h.startMorning} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+            <a href="#nutrients" className="bg-white hover:bg-white/90 text-foreground border border-border px-8 py-4 rounded-2xl font-bold text-base md:text-lg transition-all text-center">
+              {h.exploreBenefits}
+            </a>
           </div>
 
           <div className="flex items-center gap-6">
             <div className="flex -space-x-3">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="w-12 h-12 rounded-full border-2 border-background bg-muted flex items-center justify-center overflow-hidden relative">
-                  <Image 
-                    src={i === 1 ? "/images/avatars/mixed_1.png" : i === 2 ? "/images/avatars/mixed_2.png" : i === 3 ? "/images/avatars/african_1.png" : "/images/avatars/mixed_3.png"} 
-                    alt={`happy child ${i}`} 
+              {["mixed_1", "mixed_2", "african_1"].map((name, i) => (
+                <div key={name} className="w-12 h-12 rounded-full border-2 border-background bg-muted flex items-center justify-center overflow-hidden relative">
+                  <Image
+                    src={`/images/avatars/${name}.png`}
+                    alt={fmt(h.avatarAlt, { n: i + 1 })}
                     fill 
                     className="object-cover"
                   />
@@ -57,7 +62,7 @@ export default function Hero() {
               ))}
             </div>
             <p className="text-sm font-medium text-foreground/60">
-              <span className="text-foreground font-bold">500+</span> Happy Families and counting!
+              <span className="text-foreground font-bold">{h.familiesCount}</span> {h.familiesText}
             </p>
           </div>
         </motion.div>
@@ -72,7 +77,7 @@ export default function Hero() {
           <div className="relative w-full max-w-[500px] aspect-square rounded-[3rem] bg-gradient-to-br from-white/30 to-white/10 backdrop-blur-sm border border-white/20 shadow-2xl overflow-hidden group">
             <Image
               src="/images/packageImage.png"
-              alt="Gro Bulla Package"
+              alt={h.packAlt}
               fill
               className="object-contain p-6 md:p-8 group-hover:scale-105 transition-transform duration-700"
               priority
@@ -85,7 +90,7 @@ export default function Hero() {
             transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
             className="absolute -top-4 md:-top-6 -right-4 md:-right-6 bg-white shadow-xl p-3 md:p-4 rounded-2xl border border-border"
           >
-            <p className="text-accent font-bold text-center leading-tight text-sm md:text-base">100%<br/><span className="text-xs text-foreground/60 font-medium">All Natural</span></p>
+            <p className="text-accent font-bold text-center leading-tight text-sm md:text-base">{h.badgeNaturalTop}<br/><span className="text-xs text-foreground/60 font-medium">{h.badgeNaturalBottom}</span></p>
           </motion.div>
           
           <motion.div 
@@ -93,7 +98,7 @@ export default function Hero() {
              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
             className="absolute -bottom-4 md:-bottom-6 -left-4 md:-left-6 bg-white shadow-xl p-3 md:p-4 rounded-2xl border border-border"
           >
-            <p className="text-primary font-bold text-center leading-tight text-sm md:text-base">Fortified<br/><span className="text-xs text-foreground/60 font-medium">With Iron</span></p>
+            <p className="text-primary font-bold text-center leading-tight text-sm md:text-base">{h.badgeFortifiedTop}<br/><span className="text-xs text-foreground/60 font-medium">{h.badgeFortifiedBottom}</span></p>
           </motion.div>
         </motion.div>
       </div>
